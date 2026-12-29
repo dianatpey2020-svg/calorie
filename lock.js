@@ -15,16 +15,31 @@ async function enable(code){const c=await navigator.credentials.create({publicKe
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}});
   const salt=b64(rnd(16));localStorage.setItem(K,JSON.stringify({id:b64(c.rawId),salt,rec:await sha(salt+clean(code))}))}
 
+const logo=()=>{try{const v=localStorage.getItem('calyar-logo');return v&&v.startsWith('data:image/')?v:null}catch(e){return null}};
+// آیکون اختصاصی: سپر و قفل با رنگ‌های تم
+const Shield=({size})=>html`<svg width=${size} height=${size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc2ff"/><stop offset="1" stop-color="#3b6cf6"/></linearGradient></defs>
+  <path d="M32 4 55 12.5V30c0 14.6-9.400 24.800-23 30C18.400 54.800 9 44.600 9 30V12.500Z" stroke="url(#lg)" stroke-width="3" stroke-linejoin="round" fill="rgba(59,108,246,.12)"/>
+  <path d="M24.500 30v-5.500a7.500 7.500 0 0 1 15 0V30" stroke="url(#lg)" stroke-width="3.400" stroke-linecap="round"/>
+  <rect x="20.500" y="29.500" width="23" height="18" rx="5" fill="url(#lg)"/>
+  <circle cx="32" cy="36.800" r="3" fill="#1d2025"/><path d="M32 38v4.500" stroke="#1d2025" stroke-width="2.600" stroke-linecap="round"/></svg>`;
 function Screen({onOpen}){
   const [err,setErr]=useState(''),[rec,setRec]=useState(false),[code,setCode]=useState('');
   const face=async()=>{setErr('');try{await verify(read());onOpen()}catch(e){setErr('تأیید نشد. دوباره تلاش کنید.')}};
   const byCode=async()=>{const l=read();if(await sha(l.salt+clean(code))===l.rec){localStorage.removeItem(K);onOpen()}else setErr('کد بازیابی درست نیست.')};
-  return html`<div class="card" style=${{marginTop:'18vh',textAlign:'center'}}><div style=${{fontSize:46}}>🔒</div><h2>کالری‌یار قفل است</h2>
-    <button class="pri" onClick=${face}>ورود با Face ID</button>
-    ${rec?html`<div style=${{marginTop:14}}><input id="rec" dir="ltr" autocomplete="off" placeholder="XXXX-XXXX-XXXX" value=${code} onInput=${e=>setCode(e.target.value)}/>
-      <button style=${{marginTop:10,width:'100%'}} onClick=${byCode}>باز کردن و برداشتن قفل</button></div>`
-      :html`<button style=${{marginTop:12,width:'100%'}} onClick=${()=>setRec(true)}>کد بازیابی دارم</button>`}
-    ${err&&html`<div class="note" role="alert" style=${{marginTop:12}}>${err}</div>`}</div>`;
+  const pic=logo();
+  return html`<div class="lock">
+    <div class="lk-orb"><i></i><div><${Shield} size=${76}/></div></div>
+    <div class="lk-title">${pic&&html`<img src=${pic} alt=""/>`}<span>کالری‌یار</span></div>
+    <div class="mu">برای ورود، هویت خود را تأیید کنید</div>
+    <div class="card lk-box">
+      <button class="pri" onClick=${face}>ورود با Face ID</button>
+      ${rec?html`<div style=${{marginTop:14}}><input id="rec" dir="ltr" autocomplete="off" aria-label="کد بازیابی" placeholder="XXXX-XXXX-XXXX" value=${code} onInput=${e=>setCode(e.target.value)}/>
+        <button style=${{marginTop:12,width:'100%'}} onClick=${byCode}>باز کردن و برداشتن قفل</button></div>`
+        :html`<button class="lk-link" onClick=${()=>setRec(true)}>کد بازیابی دارم</button>`}
+      ${err&&html`<div class="note" role="alert" style=${{marginTop:12}}>${err}</div>`}</div>
+    <div class="mu lk-by">تهیه و تنظیم: <b>رشید دیانت پی</b></div>
+  </div>`;
 }
 function Gate({children}){
   const [locked,setLocked]=useState(()=>!!read()),[opened,setOpened]=useState(()=>!read()),away=useRef(0);
@@ -38,7 +53,7 @@ function Card(){
   const make=()=>{const s=Array.from(rnd(12),x=>ABC[x%ABC.length]).join('');setErr('');setCode(s.match(/.{4}/g).join('-'))};
   const save=async()=>{setErr('');try{await enable(code);setOn(true);setCode('')}catch(e){setErr('فعال نشد. Face ID و «رمزها و کلیدهای عبور iCloud» را بررسی کنید.')}};
   const stop=async()=>{setErr('');try{await verify(read());localStorage.removeItem(K);setOn(false)}catch(e){setErr('تأیید نشد؛ قفل همچنان فعال است.')}};
-  return html`<div class="card" id="lockcard"><h2>🔒 قفل ورود با Face ID</h2>
+  return html`<div class="card" id="lockcard"><h2 style=${{display:'flex',alignItems:'center',gap:8}}><${Shield} size=${24}/>قفل ورود با Face ID</h2>
     ${!window.ONLINE?html`<div class="mu">در این نسخهٔ پیش‌نمایش فعال نیست؛ فقط در نسخهٔ نصبی (PWA) روی نشانی https کار می‌کند.</div>`
     :on?html`<div><div class="mu">فعال است. پس از بستن برنامه، یا بیش از یک دقیقه خروج، دوباره تأیید می‌خواهد.</div><button style=${{marginTop:10,width:'100%'}} onClick=${stop}>خاموش کردن قفل</button></div>`
     :can===false?html`<div class="mu">این دستگاه یا مرورگر از Face ID وب پشتیبانی نمی‌کند.</div>`
