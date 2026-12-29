@@ -11,8 +11,14 @@ const jal=(k,o)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',o||{weekday:'long'
 const short=k=>jal(k,{day:'numeric',month:'short'});
 const dayName=k=>k===today()?'امروز':k===addDays(today(),-1)?'دیروز':k===addDays(today(),1)?'فردا':jal(k,{weekday:'long'});
 const MEALS=['صبحانه','ناهار','شام','میان‌وعده'];
-const MC={'صبحانه':['#f5b942','☀️'],'ناهار':['#4fd08a','🍽️'],'شام':['#a98bff','🌙'],'میان‌وعده':['#ff7fa8','🍎']};
-const tint=m=>({'--mc':MC[m][0]});
+const MC={'صبحانه':'#f0bd72','ناهار':'#5fd0a0','شام':'#93a2ff','میان‌وعده':'#e893b8'};
+// آیکون‌های خطی: طلوع، بشقاب با قاشق و چنگال، ماه و ستاره، سیب
+const MI={'صبحانه':['M3 18.500h18','M6.500 18.500a5.500 5.500 0 0 1 11 0','M12 5v3.500','M5.200 9.200l2 2','M18.800 9.200l-2 2','M7 21.500h10'],
+  'ناهار':['M12 6.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11','M12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5','M3 4v5a1.500 1.500 0 0 0 1.500 1.500V20','M3 10.500','M4.500 4v4','M21 20V4c-1.700 1.200-2.500 3.500-2.500 7H21'],
+  'شام':['M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z','M17 4v4','M15 6h4'],
+  'میان‌وعده':['M12 8.500c-1.500-1.500-6.500-2-7 3.500-.400 4.500 2.500 9 4.800 9 .900 0 1.400-.500 2.200-.500s1.300.500 2.200.500c2.300 0 5.200-4.500 4.800-9-.500-5.500-5.500-5-7-3.500Z','M12 8.500c0-2.500 1-4.300 3.200-5.300']};
+const MIcon=({m,size=22})=>html`<svg width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[m].map(d=>html`<path key=${d} d=${d}/>`)}</svg>`;
+const tint=m=>({'--mc':MC[m]});
 const fresh={profile:null,log:{},weights:{},custom:[],water:{},ex:{},waist:{},email:'',sent:''};
 const LOGO='calyar-logo';
 const SPORTS=[['پیاده‌روی معمولی',3.5],['پیاده‌روی تند',4.3],['دویدن',9.8],['دوچرخه‌سواری متوسط',6.8],['شنا',5.8],['بدنسازی (متوسط)',3.5],['بدنسازی (سنگین)',6],['فوتبال',7],['والیبال',4],['یوگا',2.5],['کوهنوردی',6]];
@@ -153,7 +159,7 @@ function Today({db,t,date,setDate,up,go}){
       </div></div>`}
     <div class="card"><button class="pri" onClick=${()=>go('add')}>＋ ${future?'برنامه‌ریزی غذا':'ثبت غذا'}</button></div>
     ${MEALS.map(m=>{const list=items.filter(i=>i.meal===m);return html`<div class="card meal" style=${tint(m)} key=${m}>
-      <div class="row sp"><h2>${MC[m][1]} ${m}</h2>${!hide&&list.length>0&&html`<span class="mu">${fa(planSum(list).k)} کیلوکالری</span>`}</div>
+      <div class="row sp"><h2><span class="mic"><${MIcon} m=${m}/></span>${m}</h2>${!hide&&list.length>0&&html`<span class="mu">${fa(planSum(list).k)} کیلوکالری</span>`}</div>
       ${list.map(i=>html`<div class="item" key=${i.id}><div class="col">${i.n}<div class="mu">${i.g?fa(i.g)+' گرم':'ثبت دستی'}${!hide?' · '+(i.k<0?'−':'')+fa(Math.abs(i.k))+' کیلوکالری'+(i.g?' · '+fa(i.p,1)+' گرم پروتئین':''):''}${i.plan?' · برنامه':''}</div></div>
         ${i.plan&&!future&&html`<button class="x" onClick=${()=>eat(i.id)}>خوردم</button>`}
         <button class="x" aria-label="حذف ${i.n}" onClick=${()=>del(i.id)}>✕</button></div>`)}
@@ -218,7 +224,7 @@ function Add({db,t,date,up,go}){
     const food={n,g:'غذاهای من',k,p,c,f,u:'واحد',w:num(own.w)||100};up(d=>({...d,custom:[food,...d.custom]}));setOwn(null);setPick(food);setAmt('1');setMsg('')};
   return html`<div>
     <div class="card"><div class="row sp"><h2>${date>today()?'برنامه‌ریزی':'ثبت غذا'} · ${dayName(date)} ${short(date)}</h2><button class="x" onClick=${()=>go('home')}>بازگشت</button></div>
-      <div class="chips">${MEALS.map(m=>html`<button key=${m} style=${tint(m)} class=${'mchip'+(m===meal?' on':'')} onClick=${()=>setMeal(m)}>${m}</button>`)}</div>
+      <div class="chips">${MEALS.map(m=>html`<button key=${m} style=${tint(m)} class=${'mchip'+(m===meal?' on':'')} onClick=${()=>setMeal(m)}><${MIcon} m=${m} size=${20}/><span>${m}</span></button>`)}</div>
       <input id="q" class="search" placeholder="جست‌وجوی غذا، مثلاً قورمه" value=${q} onInput=${e=>setQ(e.target.value)}/>
       <div class="chips">${groups.map(x=>html`<button key=${x} class=${x===g?'on':''} onClick=${()=>setG(x)}>${x}</button>`)}</div>
       ${msg&&html`<div class="note" role="status">${msg}</div>`}</div>
