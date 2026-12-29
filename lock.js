@@ -1,6 +1,17 @@
 /* قفل ورود با Face ID (کلید عبور WebAuthn روی خود گوشی). قفلِ ورود است، نه رمزنگاری داده‌ها. */
 (function(){
 const h=React.createElement,html=htm.bind(h),{useState,useEffect,useRef}=React;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.lock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:calc(100vh - 130px);min-height:calc(100dvh - 130px);gap:6px}
+.lk-orb{position:relative;width:176px;height:176px;border-radius:50%;box-shadow:var(--up);display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.lk-orb i{position:absolute;inset:9px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 45%,var(--bl) 75%,var(--bl2) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);animation:lkspin 3.5s linear infinite}
+.lk-orb div{width:122px;height:122px;border-radius:50%;box-shadow:var(--dn);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 14px rgba(59,108,246,.25))}
+.lk-title{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800}.lk-title img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--bl)}
+.lk-box{width:100%;max-width:360px;margin:20px 0 0}
+button.lk-link{box-shadow:none;background:none;color:var(--bl2);width:100%;margin-top:10px}
+.lk-by{margin-top:22px}.lk-by b{color:var(--bl2)}
+@keyframes lkspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lk-orb i{animation:none}}
+`}));
 const K='calyar-lock',GRACE=60000,ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -30,7 +41,7 @@ function Screen({onOpen}){
   const pic=logo();
   return html`<div class="lock">
     <div class="lk-orb"><i></i><div><${Shield} size=${76}/></div></div>
-    <div class="lk-title">${pic&&html`<img src=${pic} alt=""/>`}<span>کالری‌یار</span></div>
+    <div class="lk-title">${pic&&html`<img src=${pic} alt="" width="40" height="40"/>`}<span>کالری‌یار</span></div>
     <div class="mu">برای ورود، هویت خود را تأیید کنید</div>
     <div class="card lk-box">
       <button class="pri" onClick=${face}>ورود با Face ID</button>
